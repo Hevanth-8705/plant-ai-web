@@ -29,11 +29,6 @@ export const DailyCareStreakTracker: React.FC<DailyCareStreakTrackerProps> = ({
     if (hasClaimedToday || claiming) return;
     try {
       setClaiming(true);
-      const res = await api.auth.updateUser({
-        // Call backend checkin or update
-      });
-      // Or we can invoke our custom endpoint if added, or api.auth.updateUser.
-      // Let's call fetch for streak-checkin endpoint we will add to server.ts
       const checkinRes = await fetch('/api/auth/streak-checkin', {
         method: 'POST',
         headers: {
@@ -172,7 +167,7 @@ export const DailyCareStreakTracker: React.FC<DailyCareStreakTrackerProps> = ({
         </div>
 
         <button
-          onClick={() => onNavigate('gardener-level')}
+          onClick={() => onNavigate('level')}
           className="text-emerald-800 hover:text-emerald-900 font-bold flex items-center gap-1 transition-colors"
         >
           View Badges &amp; Ranks <ArrowRight className="w-3 h-3" />

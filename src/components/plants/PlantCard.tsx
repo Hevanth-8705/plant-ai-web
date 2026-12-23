@@ -2,18 +2,21 @@ import React from 'react';
 import { Plant } from '../../types/index.ts';
 import { Badge } from '../common/Badge.tsx';
 import { Button } from '../common/Button.tsx';
-import { Droplets, Sun, Sparkles, AlertCircle, CheckCircle, Clock } from 'lucide-react';
+import { Droplets, Sun, Sparkles, AlertCircle, CheckCircle, Clock, Camera } from 'lucide-react';
+import { getFallbackPlantImage } from '../../utils/plantImages.ts';
 
 interface PlantCardProps {
   plant: Plant;
   onSelect: (plant: Plant) => void;
   onWater: (plant: Plant, e: React.MouseEvent) => void;
+  onEditPhoto?: (plant: Plant, e: React.MouseEvent) => void;
 }
 
 export const PlantCard: React.FC<PlantCardProps> = ({
   plant,
   onSelect,
   onWater,
+  onEditPhoto,
 }) => {
   const now = new Date();
   const nextWater = new Date(plant.nextWaterDate);
@@ -49,11 +52,25 @@ export const PlantCard: React.FC<PlantCardProps> = ({
       {/* Plant Image Header */}
       <div className="relative h-48 w-full overflow-hidden bg-stone-100">
         <img
-          src={plant.photoUrl || 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80'}
+          src={plant.photoUrl || getFallbackPlantImage(plant.category)}
           alt={plant.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = getFallbackPlantImage(plant.category);
+          }}
         />
+
+        {onEditPhoto && (
+          <button
+            type="button"
+            onClick={(e) => onEditPhoto(plant, e)}
+            className="absolute bottom-3 right-3 p-1.5 rounded-full bg-stone-900/60 hover:bg-emerald-600 text-white backdrop-blur-xs transition-all opacity-0 group-hover:opacity-100 shadow-sm z-10"
+            title="Update plant photo"
+          >
+            <Camera className="w-3.5 h-3.5" />
+          </button>
+        )}
 
         {/* Health Status Pill */}
         <div className="absolute top-3 left-3">

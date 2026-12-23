@@ -26,17 +26,20 @@ import { PlantCard } from '../components/plants/PlantCard.tsx';
 import { WeatherWidget } from '../components/weather/WeatherWidget.tsx';
 import { DailyCareStreakTracker } from '../components/dashboard/DailyCareStreakTracker.tsx';
 import { SeasonalGardeningTips } from '../components/dashboard/SeasonalGardeningTips.tsx';
+import { getFallbackPlantImage } from '../utils/plantImages.ts';
 
 interface DashboardPageProps {
   onNavigate: (page: string) => void;
   onOpenAddPlant: () => void;
   onSelectPlant: (plant: Plant) => void;
+  onEditPlant?: (plant: Plant) => void;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   onNavigate,
   onOpenAddPlant,
   onSelectPlant,
+  onEditPlant,
 }) => {
   const { user, refreshUser } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -223,9 +226,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   >
                     <div className="flex items-center gap-3">
                       <img
-                        src={plant.photoUrl}
+                        src={plant.photoUrl || getFallbackPlantImage(plant.category)}
                         alt={plant.name}
                         className="w-10 h-10 rounded-lg object-cover"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = getFallbackPlantImage(plant.category);
+                        }}
                       />
                       <div>
                         <div className="flex items-center gap-2">
@@ -259,9 +265,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   >
                     <div className="flex items-center gap-3">
                       <img
-                        src={plant.photoUrl}
+                        src={plant.photoUrl || getFallbackPlantImage(plant.category)}
                         alt={plant.name}
                         className="w-10 h-10 rounded-lg object-cover"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = getFallbackPlantImage(plant.category);
+                        }}
                       />
                       <div>
                         <div className="flex items-center gap-2">
@@ -402,6 +411,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               plant={plant}
               onSelect={onSelectPlant}
               onWater={handleWater}
+              onEditPhoto={onEditPlant ? (p, e) => { e.stopPropagation(); onEditPlant(p); } : undefined}
             />
           ))}
         </div>

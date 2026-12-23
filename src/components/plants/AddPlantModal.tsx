@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal.tsx';
 import { Button } from '../common/Button.tsx';
 import { PhotoUpload } from '../common/PhotoUpload.tsx';
 import { Plant, PlantCategory, PlantLocation, SunlightPreference } from '../../types/index.ts';
 import { api } from '../../services/api.ts';
-import { Sprout, Droplets, Sun, Calendar, Sparkles } from 'lucide-react';
+import { Sprout, Droplets, Sun, Calendar, Sparkles, Wand2 } from 'lucide-react';
+import { suggestPlantImage } from '../../utils/plantImages.ts';
 
 interface AddPlantModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
   const [nickname, setNickname] = useState(initialPlant?.nickname || '');
   const [category, setCategory] = useState<PlantCategory>(initialPlant?.category || 'houseplant');
   const [photoUrl, setPhotoUrl] = useState(initialPlant?.photoUrl || '');
+  const [isCustomPhoto, setIsCustomPhoto] = useState(Boolean(initialPlant?.photoUrl));
   const [location, setLocation] = useState<PlantLocation>(initialPlant?.location || 'indoor_living_room');
   const [sunlightRequirement, setSunlightRequirement] = useState<SunlightPreference>(
     initialPlant?.sunlightRequirement || 'bright_indirect'
@@ -51,6 +53,72 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
   const [notes, setNotes] = useState(initialPlant?.notes || '');
   const [tagsInput, setTagsInput] = useState((initialPlant?.tags || []).join(', '));
 
+  useEffect(() => {
+    if (initialPlant) {
+      setName(initialPlant.name || '');
+      setSpecies(initialPlant.species || '');
+      setNickname(initialPlant.nickname || '');
+      setCategory(initialPlant.category || 'houseplant');
+      setPhotoUrl(initialPlant.photoUrl || '');
+      setLocation(initialPlant.location || 'indoor_living_room');
+      setSunlightRequirement(initialPlant.sunlightRequirement || 'bright_indirect');
+      setWateringFrequencyDays(initialPlant.wateringFrequencyDays || 7);
+      setWaterAmountMl(initialPlant.waterAmountMl || 400);
+      setFertilizeFrequencyDays(initialPlant.fertilizeFrequencyDays || 30);
+      setFertilizerType(initialPlant.fertilizerType || 'Balanced Liquid Plant Food');
+      setPotSize(initialPlant.potSize || '20 cm with drainage');
+      setSoilType(initialPlant.soilType || 'Aerated potting mix');
+      setIsHarvestable(initialPlant.isHarvestable || false);
+      setExpectedHarvestDate(
+        initialPlant.expectedHarvestDate ? initialPlant.expectedHarvestDate.split('T')[0] : ''
+      );
+      setNotes(initialPlant.notes || '');
+      setTagsInput((initialPlant.tags || []).join(', '));
+      setIsCustomPhoto(Boolean(initialPlant.photoUrl));
+    } else if (isOpen) {
+      setName('');
+      setSpecies('');
+      setNickname('');
+      setCategory('houseplant');
+      setPhotoUrl('');
+      setLocation('indoor_living_room');
+      setSunlightRequirement('bright_indirect');
+      setWateringFrequencyDays(7);
+      setWaterAmountMl(400);
+      setFertilizeFrequencyDays(30);
+      setFertilizerType('Balanced Liquid Plant Food');
+      setPotSize('20 cm with drainage');
+      setSoilType('Aerated potting mix');
+      setIsHarvestable(false);
+      setExpectedHarvestDate('');
+      setNotes('');
+      setTagsInput('');
+      setIsCustomPhoto(false);
+    }
+  }, [initialPlant, isOpen]);
+
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!isCustomPhoto && !initialPlant) {
+      const suggested = suggestPlantImage(`${val} ${species}`, category);
+      setPhotoUrl(suggested);
+    }
+  };
+
+  const handleSpeciesChange = (val: string) => {
+    setSpecies(val);
+    if (!isCustomPhoto && !initialPlant) {
+      const suggested = suggestPlantImage(`${name} ${val}`, category);
+      setPhotoUrl(suggested);
+    }
+  };
+
+  const handleAutoSuggest = () => {
+    const suggested = suggestPlantImage(`${name} ${species}`, category);
+    setPhotoUrl(suggested);
+    setIsCustomPhoto(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !species.trim()) {
@@ -67,7 +135,7 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
         species: species.trim(),
         nickname: nickname.trim() || undefined,
         category,
-        photoUrl: photoUrl || 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=800&q=80',
+        photoUrl: photoUrl || suggestPlantImage(`${name} ${species}`, category),
         location,
         sunlightRequirement,
         potSize,
@@ -122,7 +190,7 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. Monty, Roma, Cleo"
               className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-stone-50/50"
             />
@@ -136,7 +204,7 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
               type="text"
               required
               value={species}
-              onChange={(e) => setSpecies(e.target.value)}
+              onChange={(e) => handleSpeciesChange(e.target.value)}
               placeholder="e.g. Monstera Deliciosa, Solanum lycopersicum"
               className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-stone-50/50"
             />
@@ -186,12 +254,27 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
         </div>
 
         {/* Photo Upload */}
-        <PhotoUpload
-          value={photoUrl}
-          onChange={(val) => setPhotoUrl(val)}
-          label="Plant Photograph"
-          hint="Upload a photo or pick from quick presets"
-        />
+        <div className="space-y-1.5">
+          <PhotoUpload
+            value={photoUrl}
+            onChange={(val) => {
+              setPhotoUrl(val);
+              setIsCustomPhoto(Boolean(val));
+            }}
+            label="Plant Photograph"
+            hint="Upload a photo, pick from gallery, or paste a direct image URL"
+          />
+          {(name.trim() || species.trim()) && (
+            <button
+              type="button"
+              onClick={handleAutoSuggest}
+              className="text-xs text-emerald-700 hover:text-emerald-800 font-medium inline-flex items-center gap-1.5 hover:underline"
+            >
+              <Wand2 className="w-3.5 h-3.5" />
+              Auto-match photo for "{name.trim() || species.trim()}"
+            </button>
+          )}
+        </div>
 
         {/* Care Schedules Section */}
         <div className="p-4 bg-stone-50 rounded-2xl border border-stone-200 space-y-3">

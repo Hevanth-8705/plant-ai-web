@@ -42,25 +42,37 @@ interface DatabaseSchema {
 }
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
-const STORE_FILE = path.join(DATA_DIR, 'plantpal_store.json');
+const STORE_FILE = process.env.PLANTPAL_DATA_FILE
+  ? path.resolve(process.env.PLANTPAL_DATA_FILE)
+  : path.join(DATA_DIR, 'plantpal_store.json');
 
 class DataStore {
   private data: DatabaseSchema;
   private saveTimeout: NodeJS.Timeout | null = null;
+  private storeFile: string;
 
-  constructor() {
+  constructor(storeFile: string = STORE_FILE) {
+    this.storeFile = storeFile;
     this.data = this.loadInitialData();
+  }
+
+  public getStoreFilePath(): string {
+    return this.storeFile;
   }
 
   private loadInitialData(): DatabaseSchema {
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
+      const dir = path.dirname(this.storeFile);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
       }
 
-      if (fs.existsSync(STORE_FILE)) {
-        const raw = fs.readFileSync(STORE_FILE, 'utf-8');
-        return JSON.parse(raw);
+      if (fs.existsSync(this.storeFile)) {
+        const raw = fs.readFileSync(this.storeFile, 'utf-8');
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.inventoryItems)) parsed.inventoryItems = [];
+        if (!Array.isArray(parsed.wishlistItems)) parsed.wishlistItems = [];
+        return parsed;
       }
     } catch (err) {
       console.warn('Could not read existing store file, initializing fresh store:', err);
@@ -204,10 +216,11 @@ class DataStore {
 
   private persistSync(data: DatabaseSchema) {
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
+      const dir = path.dirname(this.storeFile);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), 'utf-8');
+      fs.writeFileSync(this.storeFile, JSON.stringify(data, null, 2), 'utf-8');
     } catch (err) {
       console.error('Failed to persist store:', err);
     }
@@ -258,7 +271,7 @@ class DataStore {
       species: 'Spathiphyllum',
       nickname: 'Lily',
       category: 'houseplant',
-      photoUrl: 'https://images.unsplash.com/photo-1593691509543-c55fb32e7355?auto=format&fit=crop&w=900&q=80',
+      photoUrl: 'https://images.unsplash.com/photo-1677832658310-66dc47bd6228?auto=format&fit=crop&w=900&q=80',
       location: 'indoor_living_room',
       sunlightRequirement: 'medium_indirect',
       currentLightHours: 5,
@@ -718,8 +731,9 @@ class DataStore {
 
   // --- Gamification & XP System ---
   public awardXpAndCheckBadges(userId: string, xpGain: number): { user: User; xpGained: number; leveledUp: boolean; newBadges: Badge[] } {
-    const user = this.findUserById(userId);
-    if (!user) throw new Error('User not found');
+    const userIndex = this.data.users.findIndex((u) => u.id === userId);
+    if (userIndex === -1) throw new Error('User not found');
+    const user = this.data.users[userIndex];
 
     const currentXp = user.xp || 0;
     const currentLevel = user.level || 1;
@@ -778,7 +792,8 @@ class DataStore {
     user.title = newTitle;
 
     this.persist();
-    return { user, xpGained: xpGain, leveledUp, newBadges: newlyUnlocked };
+    const { passwordHash, ...safeUser } = user;
+    return { user: safeUser, xpGained: xpGain, leveledUp, newBadges: newlyUnlocked };
   }
 
   // --- Reset to Demo Garden ---

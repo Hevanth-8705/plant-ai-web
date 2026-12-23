@@ -17,11 +17,13 @@ import { PlantCard } from '../components/plants/PlantCard.tsx';
 interface MyPlantsPageProps {
   onOpenAddPlant: () => void;
   onSelectPlant: (plant: Plant) => void;
+  onEditPlant?: (plant: Plant) => void;
 }
 
 export const MyPlantsPage: React.FC<MyPlantsPageProps> = ({
   onOpenAddPlant,
   onSelectPlant,
+  onEditPlant,
 }) => {
   const [plants, setPlants] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,6 +190,7 @@ export const MyPlantsPage: React.FC<MyPlantsPageProps> = ({
               plant={plant}
               onSelect={onSelectPlant}
               onWater={handleWater}
+              onEditPhoto={onEditPlant ? (p, e) => { e.stopPropagation(); onEditPlant(p); } : undefined}
             />
           ))}
         </div>

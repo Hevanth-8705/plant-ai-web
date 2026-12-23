@@ -178,7 +178,7 @@ export const INITIAL_PLANTS: Plant[] = [
     species: 'Sansevieria trifasciata (Snake Plant)',
     nickname: "Mother-in-Law's Tongue",
     category: 'succulent',
-    photoUrl: 'https://images.unsplash.com/photo-1593482892290-f54927ae1bf6?auto=format&fit=crop&w=900&q=80',
+    photoUrl: 'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=900&q=80',
     location: 'indoor_bedroom',
     sunlightRequirement: 'low_indirect',
     currentLightHours: 3,

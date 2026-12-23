@@ -36,7 +36,9 @@ export const registerSchema = z
       .string()
       .min(1, 'Please confirm your password'),
     gardenType: z.string().optional(),
-    acceptTerms: z.boolean(),
+    acceptTerms: z.literal(true, {
+      message: 'You must accept the Terms of Service and Privacy Policy',
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',

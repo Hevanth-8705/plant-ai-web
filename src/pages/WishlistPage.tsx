@@ -4,10 +4,15 @@ import { api } from '../services/api.ts';
 import { WishlistItem } from '../types/index.ts';
 import { Button } from '../components/common/Button.tsx';
 import { Card } from '../components/common/Card.tsx';
+import { Modal } from '../components/common/Modal.tsx';
 
 export const WishlistPage: React.FC = () => {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [species, setSpecies] = useState('');
+  const [category, setCategory] = useState<any>('houseplant');
+  const [notes, setNotes] = useState('');
 
   const fetchWishlist = async () => {
     try {
@@ -32,11 +37,21 @@ export const WishlistPage: React.FC = () => {
     }
   };
 
+  const handleAddSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!species.trim()) return;
+    await api.wishlist.add({ species: species.trim(), category, notes: notes.trim() });
+    setShowAddModal(false);
+    setSpecies('');
+    setNotes('');
+    fetchWishlist();
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-stone-900 font-serif">Plant Wishlist</h1>
-        <Button variant="primary" icon={<Plus className="w-4 h-4" />}>Add to Wishlist</Button>
+        <Button variant="primary" onClick={() => setShowAddModal(true)} icon={<Plus className="w-4 h-4" />}>Add to Wishlist</Button>
       </div>
 
       {loading ? (
@@ -63,6 +78,33 @@ export const WishlistPage: React.FC = () => {
           ))}
         </div>
       )}
+
+      <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)} title="Add Plant to Wishlist">
+        <form onSubmit={handleAddSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-stone-600 mb-1">Plant Species *</label>
+            <input type="text" required value={species} onChange={(e) => setSpecies(e.target.value)} placeholder="e.g. Monstera Thai Constellation" className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-stone-600 mb-1">Category</label>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full text-sm px-3 py-2 rounded-xl border border-stone-200">
+              <option value="houseplant">Houseplant</option>
+              <option value="succulent">Succulent</option>
+              <option value="herb">Herb</option>
+              <option value="vegetable">Vegetable</option>
+              <option value="flower">Flower</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-stone-600 mb-1">Notes</label>
+            <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full text-sm px-3.5 py-2 rounded-xl border border-stone-200" />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setShowAddModal(false)}>Cancel</Button>
+            <Button type="submit" variant="primary">Save to Wishlist</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

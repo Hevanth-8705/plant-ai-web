@@ -238,6 +238,13 @@ export const DiseaseDetectionPage: React.FC<DiseaseDetectionPageProps> = ({
               </div>
             </div>
 
+            {error && (
+              <div role="alert" className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <Button
               variant="danger"
               size="lg"

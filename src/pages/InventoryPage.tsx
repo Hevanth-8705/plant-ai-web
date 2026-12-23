@@ -4,6 +4,7 @@ import { api } from '../services/api.ts';
 import { InventoryItem } from '../types/index.ts';
 import { Button } from '../components/common/Button.tsx';
 import { Card } from '../components/common/Card.tsx';
+import { Modal } from '../components/common/Modal.tsx';
 
 const QUICK_ADD_ITEMS = [
   { name: 'Potting Soil', category: 'soil' as const, unit: 'kg' as const, quantity: 5, minThreshold: 2 },
@@ -14,6 +15,12 @@ const QUICK_ADD_ITEMS = [
 export const InventoryPage: React.FC = () => {
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [name, setName] = useState('');
+  const [category, setCategory] = useState<'soil' | 'fertilizer' | 'pot' | 'tool' | 'other'>('soil');
+  const [quantity, setQuantity] = useState(1);
+  const [unit, setUnit] = useState<'kg' | 'liters' | 'pieces' | 'bottles' | 'ml'>('pieces');
+  const [minThreshold, setMinThreshold] = useState(1);
 
   const fetchInventory = async () => {
     try {
@@ -43,11 +50,20 @@ export const InventoryPage: React.FC = () => {
     }
   };
 
+  const handleAddSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    await api.inventory.add({ name: name.trim(), category, quantity: Number(quantity), unit, minThreshold: Number(minThreshold) });
+    setShowAddModal(false);
+    setName('');
+    fetchInventory();
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold text-stone-900 font-serif">Inventory Manager</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {QUICK_ADD_ITEMS.map((item) => (
             <Button
               key={item.name}
@@ -59,7 +75,7 @@ export const InventoryPage: React.FC = () => {
               Add {item.name}
             </Button>
           ))}
-          <Button variant="primary" icon={<Plus className="w-4 h-4" />}>Add Supply</Button>
+          <Button variant="primary" onClick={() => setShowAddModal(true)} icon={<Plus className="w-4 h-4" />}>Add Supply</Button>
         </div>
       </div>
 
@@ -94,6 +110,43 @@ export const InventoryPage: React.FC = () => {
           ))}
         </div>
       )}
+
+      <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)} title="Add Gardening Supply">
+        <form onSubmit={handleAddSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-stone-600 mb-1">Supply Name *</label>
+            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Orchid Bark" className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-stone-200" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-stone-600 mb-1">Category</label>
+              <select value={category} onChange={(e: any) => setCategory(e.target.value)} className="w-full text-sm px-3 py-2 rounded-xl border border-stone-200">
+                <option value="soil">Soil</option>
+                <option value="fertilizer">Fertilizer</option>
+                <option value="pot">Pot</option>
+                <option value="tool">Tool</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-stone-600 mb-1">Quantity &amp; Unit</label>
+              <div className="flex gap-2">
+                <input type="number" min="0" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} className="w-full text-sm px-3 py-2 rounded-xl border border-stone-200" />
+                <select value={unit} onChange={(e: any) => setUnit(e.target.value)} className="text-xs px-2 rounded-xl border border-stone-200">
+                  <option value="pieces">pcs</option>
+                  <option value="kg">kg</option>
+                  <option value="liters">L</option>
+                  <option value="ml">ml</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setShowAddModal(false)}>Cancel</Button>
+            <Button type="submit" variant="primary">Save Supply</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

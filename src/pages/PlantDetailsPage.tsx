@@ -18,8 +18,10 @@ import {
   AlertCircle,
   Sparkles,
   Star,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Camera
 } from 'lucide-react';
+import { getFallbackPlantImage } from '../utils/plantImages.ts';
 import { MultiPhotoUpload } from '../components/common/MultiPhotoUpload.tsx';
 import { 
   ResponsiveContainer, 
@@ -245,15 +247,25 @@ export const PlantDetailsPage: React.FC<PlantDetailsPageProps> = ({
       <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12">
           {/* Photo */}
-          <div className="md:col-span-5 h-64 md:h-auto relative bg-stone-100">
+          <div className="md:col-span-5 h-64 md:h-auto relative bg-stone-100 group">
             <img
-              src={plant.photoUrl}
+              src={plant.photoUrl || getFallbackPlantImage(plant.category)}
               alt={plant.name}
               className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = getFallbackPlantImage(plant.category);
+              }}
             />
             <div className="absolute top-4 left-4">
               <Badge variant="stone">{plant.category}</Badge>
             </div>
+            <button
+              type="button"
+              onClick={() => onEdit(plant)}
+              className="absolute bottom-4 right-4 bg-stone-900/70 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-md backdrop-blur-xs transition-all opacity-90 hover:opacity-100"
+            >
+              <Camera className="w-3.5 h-3.5" /> Change Photo
+            </button>
           </div>
 
           {/* Core Specs */}

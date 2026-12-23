@@ -198,6 +198,7 @@ function MainApp() {
                 setShowAddPlantModal(true);
               }}
               onSelectPlant={handleSelectPlant}
+              onEditPlant={handleEditPlant}
             />
           )}
 
@@ -208,6 +209,7 @@ function MainApp() {
                 setShowAddPlantModal(true);
               }}
               onSelectPlant={handleSelectPlant}
+              onEditPlant={handleEditPlant}
             />
           )}
 

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { Upload, Camera, Image as ImageIcon, CheckCircle, RefreshCw } from 'lucide-react';
+import { Upload, Camera, Image as ImageIcon, CheckCircle, RefreshCw, Link as LinkIcon, Sparkles } from 'lucide-react';
 import { Button } from './Button.tsx';
+import { BOTANICAL_PRESETS, DEFAULT_BOTANICAL_IMAGE } from '../../utils/plantImages.ts';
 
 interface PhotoUploadProps {
   value?: string;
@@ -10,15 +11,6 @@ interface PhotoUploadProps {
   required?: boolean;
 }
 
-const BOTANICAL_PRESETS = [
-  { name: 'Monstera Leaf', url: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=600&q=80' },
-  { name: 'Tomato Plant', url: 'https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=600&q=80' },
-  { name: 'Kitchen Basil', url: 'https://images.unsplash.com/photo-1618164436241-4473940d1f5c?auto=format&fit=crop&w=600&q=80' },
-  { name: 'Fiddle Leaf Fig', url: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80' },
-  { name: 'Snake Plant', url: 'https://images.unsplash.com/photo-1593482892290-f54927ae1bf6?auto=format&fit=crop&w=600&q=80' },
-  { name: 'Chili Plant', url: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=600&q=80' },
-];
-
 export const PhotoUpload: React.FC<PhotoUploadProps> = ({
   value,
   onChange,
@@ -27,6 +19,8 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
 }) => {
   const [dragActive, setDragActive] = useState(false);
   const [showPresets, setShowPresets] = useState(false);
+  const [showUrlInput, setShowUrlInput] = useState(false);
+  const [customUrl, setCustomUrl] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = (file: File) => {
@@ -51,25 +45,68 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
     }
   };
 
+  const handleApplyUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (customUrl.trim()) {
+      onChange(customUrl.trim());
+      setCustomUrl('');
+      setShowUrlInput(false);
+    }
+  };
+
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600">
           {label}
         </label>
-        <button
-          type="button"
-          onClick={() => setShowPresets(!showPresets)}
-          className="text-xs text-emerald-700 hover:text-emerald-800 font-medium underline-offset-2 hover:underline"
-        >
-          {showPresets ? 'Hide presets' : 'Select from gallery presets'}
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setShowUrlInput(!showUrlInput);
+              if (showPresets) setShowPresets(false);
+            }}
+            className="text-xs text-stone-500 hover:text-emerald-700 font-medium inline-flex items-center gap-1"
+          >
+            <LinkIcon className="w-3 h-3" />
+            {showUrlInput ? 'Hide URL' : 'Paste Image URL'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowPresets(!showPresets);
+              if (showUrlInput) setShowUrlInput(false);
+            }}
+            className="text-xs text-emerald-700 hover:text-emerald-800 font-medium underline-offset-2 hover:underline inline-flex items-center gap-1"
+          >
+            <Sparkles className="w-3 h-3" />
+            {showPresets ? 'Hide presets' : 'Select from plant gallery'}
+          </button>
+        </div>
       </div>
 
+      {/* Paste URL Input bar */}
+      {showUrlInput && (
+        <form onSubmit={handleApplyUrl} className="flex gap-2 p-2 bg-stone-50 border border-stone-200 rounded-xl">
+          <input
+            type="url"
+            value={customUrl}
+            onChange={(e) => setCustomUrl(e.target.value)}
+            placeholder="Paste direct image URL (e.g. https://...)"
+            className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          />
+          <Button type="submit" size="sm" variant="primary">
+            Apply
+          </Button>
+        </form>
+      )}
+
+      {/* Preset gallery */}
       {showPresets && (
-        <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl space-y-2">
-          <p className="text-xs text-stone-500 font-medium">Quick sample photos for instant testing:</p>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl space-y-2 max-h-60 overflow-y-auto">
+          <p className="text-xs text-stone-500 font-medium">Select a botanical photo:</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
             {BOTANICAL_PRESETS.map((p) => (
               <button
                 key={p.name}
@@ -78,10 +115,20 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
                   onChange(p.url);
                   setShowPresets(false);
                 }}
-                className="group relative rounded-lg overflow-hidden border border-stone-200 hover:border-emerald-500 transition-all aspect-square"
+                className={`group relative rounded-lg overflow-hidden border transition-all aspect-square text-left ${
+                  value === p.url ? 'border-emerald-600 ring-2 ring-emerald-400' : 'border-stone-200 hover:border-emerald-500'
+                }`}
               >
-                <img src={p.url} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                <span className="absolute inset-x-0 bottom-0 bg-stone-900/70 text-[9px] text-white py-0.5 px-1 truncate text-center">
+                <img
+                  src={p.url}
+                  alt={p.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = DEFAULT_BOTANICAL_IMAGE;
+                  }}
+                />
+                <span className="absolute inset-x-0 bottom-0 bg-stone-900/80 text-[10px] text-white py-0.5 px-1 truncate block text-center font-medium">
                   {p.name}
                 </span>
               </button>
@@ -96,6 +143,9 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
             src={value}
             alt="Uploaded preview"
             className="w-full h-56 object-cover"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = DEFAULT_BOTANICAL_IMAGE;
+            }}
           />
           <div className="absolute inset-0 bg-stone-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <Button
@@ -105,7 +155,7 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
               onClick={() => fileInputRef.current?.click()}
               icon={<RefreshCw className="w-3.5 h-3.5" />}
             >
-              Replace Photo
+              Upload New
             </Button>
             <Button
               type="button"
@@ -139,7 +189,7 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
             Click to upload or drag & drop photograph
           </p>
           <p className="text-xs text-stone-500 mt-1 max-w-xs mx-auto">{hint}</p>
-          <div className="mt-4 flex items-center justify-center gap-3">
+          <div className="mt-4 flex items-center justify-center gap-3 flex-wrap">
             <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg font-medium">
               <Camera className="w-3.5 h-3.5" /> Camera support
             </span>

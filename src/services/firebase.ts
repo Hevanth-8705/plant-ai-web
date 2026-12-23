@@ -15,19 +15,19 @@ import { getAnalytics, isSupported } from "firebase/analytics";
 
 // Your web app's Firebase configuration
 export const firebaseConfig = {
-  apiKey: "AIzaSyC-MNZ92aqcewIjchaNQCtFMOVT65-x0pA",
-  authDomain: "plant-ai-bd4a4.firebaseapp.com",
-  projectId: "plant-ai-bd4a4",
-  storageBucket: "plant-ai-bd4a4.firebasestorage.app",
-  messagingSenderId: "1778306162",
-  appId: "1:1778306162:web:7fe13d0b6d9b9a3a5946eb",
-  measurementId: "G-D4VX401WF9"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyAl0K_qOnNPth1auGIFY02t2sGBdsoG9bc",
+  authDomain: "gen-lang-client-0798358706.firebaseapp.com",
+  projectId: "gen-lang-client-0798358706",
+  storageBucket: "gen-lang-client-0798358706.firebasestorage.app",
+  messagingSenderId: "448825892503",
+  appId: "1:448825892503:web:93b82a589395bafb4593d2",
+  measurementId: ""
 };
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = getFirestore(app, "ai-studio-plantpalaipowere-cf316fad-a710-4d67-8176-0328096d9440");
 export const googleProvider = new GoogleAuthProvider();
 
 // Initialize Analytics conditionally (safely works across client/browser environments)

@@ -24,6 +24,14 @@ export const SettingsPage: React.FC = () => {
   const [healthStatus, setHealthStatus] = useState<any>(null);
 
   useEffect(() => {
+    if (user) {
+      setName(user.name || '');
+      setGardenType(user.gardenType || 'Balcony & Indoor Urban Oasis');
+      setExperienceLevel(user.experienceLevel || 'intermediate');
+    }
+  }, [user]);
+
+  useEffect(() => {
     api.health.check().then((h) => setHealthStatus(h)).catch(() => {});
   }, []);
 
