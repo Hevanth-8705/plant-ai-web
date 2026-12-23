@@ -154,6 +154,7 @@ export function validatePlantImage(imageBase64: string, declaredMime?: string): 
   let lumaSum = 0;
   let greenCount = 0;
   let yellowOliveCount = 0;
+  let redCount = 0;
   let skinCount = 0;
   let blueSkyCount = 0;
   let edgeSum = 0;
@@ -177,6 +178,10 @@ export function validatePlantImage(imageBase64: string, declaredMime?: string): 
       if (r > 130 && g > 130 && b < 95 && Math.abs(r - g) < 55) {
         yellowOliveCount++;
       }
+      // Strong red (e.g. pepperoni/food) without green
+      if (r > 155 && g < 80 && b < 70) {
+        redCount++;
+      }
       // Human skin / warm tan-brown tones
       if (r > 150 && g > 100 && b > 70 && r > g && g > b && (r - b) > 25 && (r - g) < 85) {
         skinCount++;
@@ -198,6 +203,7 @@ export function validatePlantImage(imageBase64: string, declaredMime?: string): 
   const meanLuma = lumaSum / Math.max(1, total);
   const greenRatio = greenCount / Math.max(1, total);
   const yellowOliveRatio = yellowOliveCount / Math.max(1, total);
+  const redRatio = redCount / Math.max(1, total);
   const skinRatio = skinCount / Math.max(1, total);
   const blueSkyRatio = blueSkyCount / Math.max(1, total);
   const edgeEnergy = edgeSum / Math.max(1, edgeSamples);
@@ -221,7 +227,7 @@ export function validatePlantImage(imageBase64: string, declaredMime?: string): 
   }
 
   // Reject solid-color or heavily blurred/unreadable images
-  if (edgeEnergy < 1.8) {
+  if (edgeEnergy < 2.7) {
     return {
       valid: false,
       statusCode: 422,
@@ -231,8 +237,8 @@ export function validatePlantImage(imageBase64: string, declaredMime?: string): 
 
   // Botanical vs non-plant gate:
   // A plant image (leaf, stem, flower, fruit, or chlorotic leaf) exhibits meaningful foliage green or chlorotic yellow-olive
-  const botanicalSignal = greenRatio + yellowOliveRatio * 0.85;
-  if (botanicalSignal < 0.045) {
+  const botanicalSignal = greenRatio + yellowOliveRatio * 0.65;
+  if (greenRatio < 0.015 && (yellowOliveRatio < 0.15 || botanicalSignal < 0.10 || redRatio > 0.03)) {
     return {
       valid: false,
       statusCode: 422,

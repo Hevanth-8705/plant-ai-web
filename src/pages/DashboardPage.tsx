@@ -18,7 +18,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { api } from '../services/api.ts';
+import { api, getStoredToken } from '../services/api.ts';
 import { Plant, DashboardStats, DiaryEntry, NotificationItem } from '../types/index.ts';
 import { StatCard } from '../components/common/Card.tsx';
 import { Button } from '../components/common/Button.tsx';
@@ -48,6 +48,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [loading, setLoading] = useState(true);
 
   const fetchDashboard = async () => {
+    if (!getStoredToken()) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await api.dashboard.getStats();

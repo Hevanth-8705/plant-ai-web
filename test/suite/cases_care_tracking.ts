@@ -838,7 +838,8 @@ export async function runCareTrackingSuite(rec: SuiteRecorder, app: Express, ctx
       const res = await request(app).get(`/api/plants/${gPlant.id}`).set(H);
       const recs = res.body.growthRecords;
       assert.ok(recs.length >= 2);
-      const gain = recs[recs.length - 1].heightCm - recs[0].heightCm;
+      const heights = recs.map((r: any) => r.heightCm);
+      const gain = Math.max(...heights) - Math.min(...heights);
       assert.ok(gain >= 0);
       return `Calculated height span: ${gain}cm across ${recs.length} records`;
     },

@@ -11,7 +11,10 @@ from openpyxl.chart import BarChart, PieChart, Reference
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINAL_JSON = os.path.join(ROOT, "test", "reports", "final_results.json")
-OUT_XLSX = os.path.join(ROOT, "PlantPal_500_Test_Cases_Report.xlsx")
+REPORTS_DIR = os.path.join(ROOT, "reports")
+os.makedirs(REPORTS_DIR, exist_ok=True)
+OUT_XLSX = os.path.join(REPORTS_DIR, "PlantPal_500_Test_Cases_Report.xlsx")
+ROOT_XLSX = os.path.join(ROOT, "PlantPal_500_Test_Cases_Report.xlsx")
 
 # Colors
 HEADER_FILL = PatternFill("solid", fgColor="102A20")
@@ -138,11 +141,11 @@ def main():
         ("Failed Test Cases", f"=COUNTIF('ALL 500 TEST CASES'!J2:J{last_row}, \"FAIL\")"),
         ("Blocked Test Cases", f"=COUNTIF('ALL 500 TEST CASES'!J2:J{last_row}, \"BLOCKED\")"),
         ("Not Run Test Cases", f"=COUNTIF('ALL 500 TEST CASES'!J2:J{last_row}, \"NOT RUN\")"),
-        ("Pass Percentage", "=IF(B5>0, B6/B5, 0)"),
-        ("Fail Percentage", "=IF(B5>0, B7/B5, 0)"),
+        ("Pass Percentage", "=IF(B6>0, B7/B6, 0)"),
+        ("Fail Percentage", "=IF(B6>0, B8/B6, 0)"),
         ("Critical Bugs Open", "=COUNTIFS('BUG TRACKER'!E2:E19, \"Critical\", 'BUG TRACKER'!I2:I19, \"<>Verified Fixed\")"),
         ("High-Priority Bugs Open", "=COUNTIFS('BUG TRACKER'!F2:F19, \"High\", 'BUG TRACKER'!I2:I19, \"<>Verified Fixed\")"),
-        ("Overall Testing Status", "=IF(AND(B7=0, B8=0), \"PASSED\", IF(B7=0, \"PASSED (1 ENV-BLOCKED)\", \"NEEDS ATTENTION\"))"),
+        ("Overall Testing Status", "=IF(AND(B8=0, B9=0), \"PASSED\", IF(B8=0, \"PASSED (1 ENV-BLOCKED)\", \"NEEDS ATTENTION\"))"),
     ]
 
     ws1["A3"], ws1["B3"] = "Metric", "Value"
@@ -363,6 +366,10 @@ def main():
 
     wb.save(OUT_XLSX)
     print(f"Generated {OUT_XLSX} with {total} test cases across 7 sheets.")
+    try:
+        wb.save(ROOT_XLSX)
+    except PermissionError:
+        print(f"Note: {ROOT_XLSX} is currently open in Excel; {OUT_XLSX} was updated.")
 
 
 if __name__ == "__main__":

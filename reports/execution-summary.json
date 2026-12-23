@@ -1,0 +1,124 @@
+{
+  "project": "PlantPal",
+  "generatedAt": "2026-12-23T16:07:53.747965Z",
+  "commitSha": "local",
+  "branch": "main",
+  "runNumber": "local",
+  "total": 500,
+  "passed": 500,
+  "failed": 0,
+  "blocked": 0,
+  "skipped": 0,
+  "passPercentage": 100.0,
+  "durationMs": 100631.99,
+  "modules": {
+    "Authentication and Registration": {
+      "total": 45,
+      "passed": 45,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Login and Logout": {
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "blocked": 0
+    },
+    "User Profile Management": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "blocked": 0
+    },
+    "AI Plant Image Scanning": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Plant Identification": {
+      "total": 35,
+      "passed": 35,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Plant Disease Detection": {
+      "total": 35,
+      "passed": 35,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Watering Reminders": {
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Fertilizer Reminders": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Harvest Reminders": {
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Plant Growth Tracker": {
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Sunlight Checker": {
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Plant Diary": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Dashboard and Navigation": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Firebase and Database": {
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "blocked": 0
+    },
+    "API and Backend": {
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "blocked": 0
+    },
+    "UI/UX and Responsive Design": {
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Security and Authorization": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "blocked": 0
+    },
+    "Performance and Error Handling": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 0
+    }
+  }
+}

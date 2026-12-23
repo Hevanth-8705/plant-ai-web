@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { NotificationItem } from '../types/index.ts';
-import { api } from '../services/api.ts';
+import { api, getStoredToken } from '../services/api.ts';
 
 interface NotificationContextType {
   notifications: NotificationItem[];
@@ -23,6 +23,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   );
 
   const refreshNotifications = useCallback(async () => {
+    if (!getStoredToken()) return;
     try {
       setLoading(true);
       const res = await api.notifications.list();

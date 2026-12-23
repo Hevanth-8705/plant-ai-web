@@ -1,0 +1,128 @@
+name: PlantPal QA & CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plantpal-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-build:
+    name: TypeCheck, Unit Tests & Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Run baseline unit tests
+        run: npm test
+
+      - name: Validate production build
+        run: npm run build
+
+      - name: Upload dist build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plantpal-dist-build
+          path: dist/
+          retention-days: 7
+
+  qa-500-suite:
+    name: 500-Test-Case QA Suite & Report Generation
+    needs: lint-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET || 'plantpal_ci_ephemeral_test_secret_only' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      BUILD_STATUS: PASSED
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python reporting dependencies
+        run: python -m pip install --upgrade pip && pip install openpyxl
+
+      - name: Install Playwright Chromium & system deps
+        run: npx playwright-core install chromium && npx playwright-core install-deps chromium
+
+      - name: Download production build
+        uses: actions/download-artifact@v4
+        with:
+          name: plantpal-dist-build
+          path: dist/
+
+      - name: Execute 500-Test-Case QA Suite
+        id: run_qa
+        continue-on-error: true
+        run: npx tsx test/suite/run_500.ts final
+
+      - name: Generate Excel & CI Reports
+        if: always()
+        run: |
+          python scripts/generate_excel_report.py
+          python scripts/generate_ci_reports.py
+
+      - name: Upload Excel Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plantpal-excel-report
+          path: reports/PlantPal_500_Test_Cases_Report.xlsx
+          retention-days: 30
+
+      - name: Upload HTML, JUnit, Coverage & Bug Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plantpal-qa-reports
+          path: |
+            reports/test-results.html
+            reports/junit-results.xml
+            reports/coverage-summary.json
+            reports/bug-report.html
+            reports/execution-summary.json
+            test/reports/final_results.json
+          retention-days: 30
+
+      - name: Enforce 0 Failures Gate
+        if: always()
+        run: |
+          python -c "import json,sys; d=json.load(open('reports/execution-summary.json')); print(f'PASS={d[\"passed\"]}/{d[\"total\"]} FAIL={d[\"failed\"]}'); sys.exit(1 if d['failed'] > 0 else 0)"

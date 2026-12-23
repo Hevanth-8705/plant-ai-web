@@ -167,7 +167,7 @@ function MainApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf7] text-stone-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#fafaf7] text-stone-900 flex flex-col font-sans overflow-x-hidden">
       {/* Navbar */}
       <Navbar
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -189,7 +189,7 @@ function MainApp() {
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-hidden">
           {activePage === 'dashboard' && (
             <DashboardPage
               onNavigate={navigateTo}

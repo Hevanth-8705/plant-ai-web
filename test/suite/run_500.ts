@@ -8,15 +8,15 @@ import request from 'supertest';
 const TEST_STORE_FILE = path.resolve(process.cwd(), 'test', '.tmp', `plantpal_test_store_${Date.now()}.json`);
 process.env.PLANTPAL_DATA_FILE = TEST_STORE_FILE;
 
-import { createApp } from '../../server/app.ts';
 import { SuiteRecorder } from './runner.ts';
 import { TOTAL_EXPECTED_CASES, MODULE_QUOTAS } from './types.ts';
-import { runAuthProfileSuite } from './cases_auth_profile.ts';
-import { runAiScanningSuite } from './cases_ai_scanning.ts';
-import { runCareTrackingSuite } from './cases_care_tracking.ts';
-import { runSystemSecPerfSuite } from './cases_system_sec_perf.ts';
 
 async function main() {
+  const { createApp } = await import('../../server/app.ts');
+  const { runAuthProfileSuite } = await import('./cases_auth_profile.ts');
+  const { runAiScanningSuite } = await import('./cases_ai_scanning.ts');
+  const { runCareTrackingSuite } = await import('./cases_care_tracking.ts');
+  const { runSystemSecPerfSuite } = await import('./cases_system_sec_perf.ts');
   const outArg = process.argv[2] || 'baseline';
   const outFile = path.resolve(process.cwd(), 'test', 'reports', `${outArg}_results.json`);
 
