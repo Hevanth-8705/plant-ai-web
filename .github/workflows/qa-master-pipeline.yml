@@ -2,27 +2,48 @@ name: PlantPal QA Master Pipeline (1,500 Cases)
 
 on:
   push:
-    branches: [ main, feature/plantpal-1500-qa-automation ]
+    branches: [ main, feature/plantpal-1500-qa-automation, feature/complete-qa-automation ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-master-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  unit:
+  unit-and-api:
     uses: ./.github/workflows/unit-tests.yml
   vulnerability:
     uses: ./.github/workflows/vulnerability-tests.yml
   excel-report:
     runs-on: ubuntu-latest
-    needs: [ unit, vulnerability ]
+    timeout-minutes: 10
+    needs: [ unit-and-api, vulnerability ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install openpyxl
-      - run: python PlantPal-QA/excel/generate_excel_report.py
-      - uses: actions/upload-artifact@v4
+      - name: Download unit & API reports
+        uses: actions/download-artifact@v4
+        with:
+          name: unit-test-reports
+          path: PlantPal-QA/reports/
+      - name: Download vulnerability reports
+        uses: actions/download-artifact@v4
+        with:
+          name: vulnerability-reports
+          path: PlantPal-QA/reports/
+      - name: Install openpyxl
+        run: pip install openpyxl
+      - name: Generate Excel QA Master Report
+        run: python PlantPal-QA/excel/generate_excel_report.py
+      - name: Upload Excel QA Master Report
+        uses: actions/upload-artifact@v4
         with:
           name: PlantPal_Complete_QA_Test_Suite
           path: PlantPal-QA/excel/PlantPal_Complete_QA_Test_Suite.xlsx

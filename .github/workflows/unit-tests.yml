@@ -1,24 +1,36 @@
-name: Unit Tests (300 Cases)
+name: Unit & API Tests (375 Unit + 300 API)
 
 on:
   push:
-    branches: [ main, feature/complete-qa-automation ]
+    branches: [ main, feature/plantpal-1500-qa-automation, feature/complete-qa-automation ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  web-unit-tests:
+  web-unit-and-api-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
           cache: npm
-      - run: npm ci
-      - run: npx vitest run --config PlantPal-QA/unit/web/vitest.config.ts --reporter=json --outputFile=PlantPal-QA/reports/unit_web_results.json
-      - uses: actions/upload-artifact@v4
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript type check
+        run: npm run lint
+      - name: Run 375 Web Unit Tests (Vitest)
+        run: npx vitest run --config PlantPal-QA/unit/web/vitest.config.ts --reporter=json --outputFile=PlantPal-QA/reports/unit_375_results.json
+      - name: Run 300 Real API Tests (Supertest)
+        run: npx vitest run --config PlantPal-QA/api/vitest.config.ts --reporter=json --outputFile=PlantPal-QA/reports/api_300_results.json
+      - name: Upload Unit & API test reports
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: unit-test-reports
