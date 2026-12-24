@@ -1,0 +1,25 @@
+name: Unit Tests (300 Cases)
+
+on:
+  push:
+    branches: [ main, feature/complete-qa-automation ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  web-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --config PlantPal-QA/unit/web/vitest.config.ts --reporter=json --outputFile=PlantPal-QA/reports/unit_web_results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-reports
+          path: PlantPal-QA/reports/

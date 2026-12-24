@@ -1,0 +1,25 @@
+name: Load & Performance Tests (300 Scenarios)
+
+on:
+  workflow_dispatch:
+    inputs:
+      load_profile:
+        description: 'Load profile (smoke, normal, stress, spike, endurance)'
+        required: false
+        default: 'smoke'
+
+jobs:
+  load-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install locust pytest
+      - run: pytest PlantPal-QA/performance/scenarios/load_scenarios_300.py --junitxml=PlantPal-QA/reports/load_scenarios.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-test-reports
+          path: PlantPal-QA/reports/

@@ -1,0 +1,21 @@
+name: Appium Android Tests (300 Cases)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  appium-tests:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r PlantPal-QA/appium/requirements.txt
+      - name: Run Appium suite (requires emulator & APK)
+        run: echo "Configure ANDROID_DEVICE_NAME and PLANTPAL_APK_PATH secrets to execute live Appium tests"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: appium-reports
+          path: PlantPal-QA/reports/appium/

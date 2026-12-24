@@ -1,0 +1,22 @@
+name: Security & Vulnerability Tests (300 Cases)
+
+on:
+  push:
+    branches: [ main, feature/complete-qa-automation ]
+  workflow_dispatch:
+
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest requests python-owasp-zap-v2.4
+      - run: pytest PlantPal-QA/security/tests/test_security_300.py --junitxml=PlantPal-QA/reports/security_junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: PlantPal-QA/reports/

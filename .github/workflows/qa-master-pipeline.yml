@@ -1,0 +1,28 @@
+name: PlantPal QA Master Pipeline (1,500 Cases)
+
+on:
+  push:
+    branches: [ main, feature/plantpal-1500-qa-automation ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  unit:
+    uses: ./.github/workflows/unit-tests.yml
+  vulnerability:
+    uses: ./.github/workflows/vulnerability-tests.yml
+  excel-report:
+    runs-on: ubuntu-latest
+    needs: [ unit, vulnerability ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openpyxl
+      - run: python PlantPal-QA/excel/generate_excel_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlantPal_Complete_QA_Test_Suite
+          path: PlantPal-QA/excel/PlantPal_Complete_QA_Test_Suite.xlsx
